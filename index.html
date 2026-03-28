@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Station Hub</title>
+<link rel="icon" type="png" href="görseller/ghost.png">
+<style>
+body { margin:0; font-family:Arial,sans-serif; background:#000; color:#eaeaea; transition: background 0.3s, color 0.3s;}
+body.light { background:#f5f5f5; color:#111; }
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom:1px solid #444;
+    background:#1e1e1e;
+    position: relative;
+    transition: background 0.3s;
+}
+
+body.light .top-bar { background:#ddd; border-color:#ccc; }
+
+.site-title { font-size:28px; font-weight:bold; position:absolute; left:50%; transform:translateX(-50%); }
+
+.creators a { color:#eaeaea; text-decoration:none; font-weight:bold; }
+body.light .creators a { color:#111; }
+
+.top-bar a:hover { color:white; }
+body.light .top-bar a:hover { color:#000; }
+
+.search-theme {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#themeToggle {
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: #444;
+    color: white;
+    border: none;
+    transition: background 0.3s, color 0.3s;
+}
+body.light #themeToggle { background: #aaa; color:#111; }
+
+.search-box input {
+    padding: 7px 10px;
+    border-radius:6px;
+    border:none;
+    width:170px;
+    background:#2a2a2a;
+    color:white;
+    transition: background 0.3s, color 0.3s;
+}
+body.light .search-box input { background:#fff; color:#111; }
+
+.info-box {
+    max-width:900px; background:#1e1e1e; margin:40px auto; padding:30px;
+    border-radius:10px; text-align:center; transition: background 0.3s, color 0.3s;
+}
+body.light .info-box { background:#fff; color:#111; }
+
+.info-box h1{ font-size:36px; margin-bottom:20px; }
+.info-box p{ font-size:16px; line-height:1.7; color:#cfcfcf; margin-bottom:12px; }
+body.light .info-box p{ color:#333; }
+
+/* Oyun kartları */
+.games{ display:flex; flex-wrap:wrap; gap:20px; justify-content:center; margin:20px; }
+.game-card{ background:#1e1e1e; border-radius:10px; padding:10px; width:180px; cursor:pointer; transition:transform 0.2s, background 0.3s; text-align:center; }
+body.light .game-card{ background:#eee; }
+.game-card img{ width:100%; border-radius:6px; }
+.game-card h3{ margin:8px 0 4px; font-size:16px; }
+.game-card p{ font-size:12px; color:#bdbdbd; }
+body.light .game-card p{ color:#555; }
+
+.game-card:hover{ transform:scale(1.05); }
+
+/* Modal */
+#gameModal{ display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index:1000; }
+body.light #gameModal{ background:rgba(255,255,255,0.9); }
+
+#gameModal .modal-content{ background:#1e1e1e; border-radius:10px; padding:20px; max-width:400px; width:90%; text-align:left; position:relative; color:#eaeaea; transition: background 0.3s, color 0.3s;}
+body.light #gameModal .modal-content{ background:#fff; color:#111; }
+
+#gameModal .modal-content img{ width:100%; border-radius:5px; margin-bottom:15px; }
+#gameModal h2{ margin:10px 0; font-size:22px; }
+#gameModal p{ margin:5px 0; font-size:14px; line-height:1.5; color:#cfcfcf; }
+body.light #gameModal p{ color:#333; }
+
+#gameModal a{ display:inline-flex; align-items:center; gap:5px; margin-top:10px; padding:8px 15px; color:white; border-radius:6px; text-decoration:none; font-weight:bold; }
+#modalClose{ position:absolute; top:10px; right:15px; cursor:pointer; font-size:18px; font-weight:bold; color:#fff; }
+#modalClose:hover{ color:red; }
+
+.steam-icon{ width:18px; height:18px; vertical-align:middle; }
+.youtube-icon{ width:18px; height:18px; vertical-align:middle; }
+
+.modal-links{ display:flex; gap:10px; margin-top:10px; }
+.steam-btn{ background:#171a21; }
+.youtube-btn{ background:#b22222; }
+
+.modal-links a:hover{ opacity:0.8; }
+
+/* Alt puanlama */
+.rating-bar{ display:flex; gap:5px; margin:3px 0; }
+.star{ color:#ffd700; font-size:16px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="creators"><a href="yapanlar.html">Yapanlar</a></div>
+    
+    <div class="site-title"><a href="#" style="color:white;text-decoration:none;">Game Station Hub</a></div>
+    
+    <div class="search-theme">
+        <button id="themeToggle">Tema</button>
+        <div class="search-box"><input type="text" placeholder="Oyun ara..."></div>
+    </div>
+</div>
+
+<div class="info-box" id="longInfoBox">
+    <h1>Oyun Dünyasına Hoş Geldin 🎮</h1>
+    <p><strong>Game Station Hub</strong>, oyunları detaylı şekilde inceleyen bağımsız bir platformdur.</p>
+    <p>Burada bir oyunun atmosferini, hikayesini, mekaniklerini ve grafik kalitesini analiz edilmiş şekilde bulabilirsin.</p>
+    <p>Platformlar, puanlama ve Steam bağlantısı gibi detaylar ile oyun seçimini kolaylaştırıyoruz. Oyunun hikayesi, karakterleri ve oynanış hissi hakkında da detaylı bilgiler sunuyoruz.</p>
+</div>
+
+<div class="games" id="gamesContainer"></div>
+
+<!-- Modal -->
+<div id="gameModal">
+  <div class="modal-content">
+    <span id="modalClose">&times;</span>
+    <img id="modalImg" src="" alt="">
+    <h2 id="modalTitle"></h2>
+    <p id="modalLongDesc"></p>
+    <p id="modalCategories"></p>
+    <p id="modalPlatforms"></p>
+    <p id="modalYear"></p>
+    <p id="modalDifficulty"></p>
+    <p id="modalDuration"></p>
+    <p id="modalMeta"></p>
+    <p id="modalScore"></p>
+    <p id="modalPersonal"></p>
+    
+    <div id="modalRatings">
+      <p>Alt Puanlar:</p>
+      <div id="modalRatingBars"></div>
+    </div>
+
+    <div class="modal-links">
+      <a id="modalSteam" class="steam-btn" href="#" target="_blank"><img class="steam-icon" src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg" alt="Steam"> Steam Sayfası</a>
+      <a id="modalYoutube" class="youtube-btn" href="#" target="_blank"><img class="youtube-icon" src="https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg" alt="YT"> YouTube Videosu</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const games = [
+{name:"Flat Heroes", 
+ categories:["Indie","Aksiyon","Platform","Tek Oyunculu","Multiplayer"], 
+ img:"görseller/202507191752890564508372.jpg", 
+ longDesc:"Flat Heroes, minimalist grafikleri ve hızlı tempolu oynanışı ile dikkat çeken bir platformer.", 
+ platforms:"PC, Switch", 
+ year:"Çıkış Yılı: 2020", 
+ difficulty:"Zorluk: zor", 
+ duration:"Oynanış Süresi: 5-10 saat", 
+ score:"9/10", 
+ meta:"Metacritic: 82",
+ personal:"Benim yorumum: tek kişilik ve arkadaşlar ile oynanabilen en iyi oyunlar arasına girer  başta kolay gelebilir  ama sonradan baya zorluyor haberiniz olsun (:.",
+ ratings:{ Grafik:4, Mekanik:4, Hikaye:2 },
+ steam:"https://store.steampowered.com/app/508790/Flat_Heroes/",
+ youtube:"https://www.youtube.com/watch?v=pn0usiJR6HE"
+},
+{name:"celeste", 
+ categories:["Indie","Aksiyon","Platform","Tek Oyunculu"], 
+ img:"görseller/R.jpeg", 
+ longDesc:"celeste, minimalist grafikleri ve akıcı ve tempolu oynanışı ile dikkat çeken bir platformer.", 
+ platforms:"PC,macos,nintendo,linux,playstation 4,xbox one", 
+ year:"Çıkış Yılı: 2018", 
+ difficulty:"Zorluk: orta", 
+ duration:"Oynanış Süresi: 8-10 saat", 
+ score:"9/10", 
+ meta:"Metacritic: 92",
+ personal:"Benim yorumum: tek kişilik ve arkadaşlar ile oynanabilen en iyi oyunlar arasına girer  başta kolay gelebilir  ama sonradan baya zorluyor haberiniz olsun (:.",
+ ratings:{ Grafik:3, Mekanik:5, Hikaye:4 },
+ steam:"https://store.steampowered.com/app/504230/Celeste/",
+ youtube:"https://www.youtube.com/watch?v=iofYDsA2yqg"
+},
+];
+
+const gamesContainer = document.getElementById("gamesContainer");
+const modal = document.getElementById("gameModal");
+
+function createStars(count){
+  let starsHTML = '';
+  for(let i=0;i<5;i++){
+    starsHTML += `<span class="star">${i<count?'★':'☆'}</span>`;
+  }
+  return starsHTML;
+}
+
+games.forEach(game => {
+  const card = document.createElement("div");
+  card.className = "game-card";
+  card.innerHTML = `
+    <img src="${game.img}" alt="${game.name}">
+    <h3>${game.name}</h3>
+    <p>Kategoriler: ${game.categories.join(", ")}</p>
+  `;
+  card.addEventListener("click", () => {
+    document.getElementById("modalImg").src = game.img;
+    document.getElementById("modalTitle").innerText = game.name;
+    document.getElementById("modalLongDesc").innerText = game.longDesc;
+    document.getElementById("modalCategories").innerText = "Türler: " + game.categories.join(", ");
+    document.getElementById("modalPlatforms").innerText = "Platformlar: " + game.platforms;
+    document.getElementById("modalYear").innerText = game.year;
+    document.getElementById("modalDifficulty").innerText = game.difficulty;
+    document.getElementById("modalDuration").innerText = game.duration;
+    document.getElementById("modalMeta").innerText = game.meta;
+    document.getElementById("modalScore").innerText = "Benim Puanım: " + game.score;
+    document.getElementById("modalPersonal").innerText = game.personal;
+
+    const ratingBars = document.getElementById("modalRatingBars");
+    ratingBars.innerHTML = '';
+    for(const key in game.ratings){
+      ratingBars.innerHTML += `<div>${key}: ${createStars(game.ratings[key])}</div>`;
+    }
+
+    document.getElementById("modalSteam").href = game.steam;
+    document.getElementById("modalYoutube").href = game.youtube;
+    modal.style.display = "flex";
+  });
+  gamesContainer.appendChild(card);
+});
+
+document.getElementById("modalClose").addEventListener("click", () => {
+  modal.style.display = "none";
+});
+
+// Modal dışına tıklayınca kapansın
+modal.addEventListener("click", (e) => {
+    if(e.target === modal) { // sadece arka plana tıklanırsa
+        modal.style.display = "none";
+    }
+});
+
+// Tema toggle
+document.getElementById("themeToggle").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+});
+</script>
+</body>
+</html>

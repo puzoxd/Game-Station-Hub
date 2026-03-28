@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yapanlar - Game Station Hub</title>
+<link rel="icon" type="png" href="görseller/ghost.png">
+<style>
+body{ margin:0; font-family: Arial, sans-serif; background:#000; color:#eaeaea; transition: background 0.3s, color 0.3s; }
+body.light{ background:#f5f5f5; color:#111; }
+
+.top-bar{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom:1px solid #444;
+    background:#1e1e1e;
+    position: relative;
+    transition: background 0.3s;
+}
+body.light .top-bar{ background:#ddd; border-color:#ccc; }
+
+.site-title{
+    font-size:28px;
+    font-weight:bold;
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+}
+
+.creators a{ color:#eaeaea; text-decoration:none; font-weight:bold; }
+body.light .creators a{ color:#111; }
+.top-bar a:hover{ color:white; }
+body.light .top-bar a:hover{ color:#000; }
+
+.search-theme{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#themeToggle{
+    cursor:pointer;
+    padding:5px 10px;
+    border-radius:5px;
+    background:#444;
+    color:white;
+    border:none;
+    transition: background 0.3s, color 0.3s;
+}
+body.light #themeToggle{ background:#aaa; color:#111; }
+
+.search-box input{
+    padding:7px 10px;
+    border-radius:6px;
+    border:none;
+    width:170px;
+    background:#2a2a2a;
+    color:white;
+    transition: background 0.3s, color 0.3s;
+}
+body.light .search-box input{ background:#fff; color:#111; }
+
+.profile-container{ display:flex; justify-content:center; align-items:center; height:75vh; }
+.profile-card{ background:#1e1e1e; padding:30px; border-radius:12px; width:320px; text-align:center; box-shadow:0 0 15px rgba(0,0,0,0.6); transition:0.3s; }
+body.light .profile-card{ background:#fff; color:#111; }
+
+.profile-card h1{ margin-bottom:10px; }
+.profile-card p{ color:#aaa; font-size:14px; }
+body.light .profile-card p{ color:#333; }
+
+.socials{ margin-top:20px; display:flex; flex-direction:column; gap:10px; }
+.socials a{ text-decoration:none; padding:10px; border-radius:8px; font-weight:bold; transition:0.3s; color:white; }
+.instagram{ background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af); } .instagram:hover{ opacity:0.85; }
+.github{ background:#333; } .github:hover{ background:#555; }
+.itch{ background:#fa5c5c; } .itch:hover{ background:#ff7b7b; }
+.discord{ background:#5865f2; } .discord:hover{ background:#7289da; }
+.youtube{ background:#ff0000; } .youtube:hover{ background:#ff3333; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="creators"><a href="yapanlar.html">Yapanlar</a></div>
+    
+    <div class="site-title"><a href="oyun inceleme site.html" style="color:white;text-decoration:none;">Game Station Hub</a></div>
+    
+    <div class="search-theme">
+        <button id="themeToggle">Tema</button>
+        <div class="search-box"><input type="text" placeholder="Oyun ara..."></div>
+    </div>
+</div>
+
+<div class="profile-container">
+    <div class="profile-card">
+        <h1>PUZOXD</h1>
+        <p>oyun geliştirmeye ve site yapmaya çalışan biri 🎮</p>
+        <div class="socials">
+            <a href="https://www.instagram.com/puzoxd/" class="instagram">📸 Instagram</a>
+            <a href="https://github.com/puzoxd" class="github">💻 GitHub</a>
+            <a href="https://ppuzoxd.itch.io/" class="itch">🎮 itch.io</a>
+            <a href="https://discord.gg/KvhKb8eM" class="discord">💬 Discord</a>
+            <a href="https://www.youtube.com/@puzoxd/videos" class="youtube">▶️ YouTube</a>
+        </div>
+    </div>
+</div>
+
+<script>
+// Tema toggle JS
+document.getElementById("themeToggle").addEventListener("click", () => {
+    document.body.classList.toggle("light");
+});
+</script>
+
+</body>
+</html>
