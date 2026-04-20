@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Station Hub</title>
+<link rel="icon" type="png" href="görseller/ghost.png">
+<style>
+body { margin:0; font-family:Arial,sans-serif; background:#000; color:#eaeaea; transition: background 0.3s, color 0.3s;}
+body.light { background:#f5f5f5; color:#111; }
+.top-bar { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom:1px solid #444; background:#1e1e1e; position: relative; transition: background 0.3s;}
+body.light .top-bar { background:#ddd; border-color:#ccc; }
+.site-title { font-size:28px; font-weight:bold; position:absolute; left:50%; transform:translateX(-50%); }
+.creators a { color:#eaeaea; text-decoration:none; font-weight:bold; }
+body.light .creators a { color:#111; }
+.top-bar a:hover { color:white; }
+body.light .top-bar a:hover { color:#000; }
+.search-theme { display: flex; align-items: center; gap: 8px; }
+#themeToggle { cursor: pointer; padding: 5px 10px; border-radius: 5px; background: #444; color: white; border: none; transition: background 0.3s, color 0.3s; }
+body.light #themeToggle { background: #aaa; color:#111; }
+.search-box input { padding: 7px 10px; border-radius:6px; border:none; width:170px; background:#2a2a2a; color:white; transition: background 0.3s, color 0.3s; }
+body.light .search-box input { background:#fff; color:#111; }
+.info-box { max-width:900px; background:#1e1e1e; margin:40px auto; padding:30px; border-radius:10px; text-align:center; transition: background 0.3s, color 0.3s; }
+body.light .info-box { background:#fff; color:#111; }
+.info-box h1{ font-size:36px; margin-bottom:20px; }
+.info-box p{ font-size:16px; line-height:1.7; color:#cfcfcf; margin-bottom:12px; }
+body.light .info-box p{ color:#333; }
+.games{ display:flex; flex-wrap:wrap; gap:20px; justify-content:center; margin:20px; }
+.game-card{ background:#1e1e1e; border-radius:10px; padding:10px; width:180px; cursor:pointer; transition:transform 0.2s, background 0.3s; text-align:center; }
+body.light .game-card{ background:#eee; }
+.game-card img{ width:100%; border-radius:6px; }
+.game-card h3{ margin:8px 0 4px; font-size:16px; }
+.game-card p{ font-size:12px; color:#bdbdbd; }
+body.light .game-card p{ color:#555; }
+.game-card:hover{ transform:scale(1.05); }
+#gameModal{ display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index:1000; }
+body.light #gameModal{ background:rgba(255,255,255,0.9); }
+#gameModal .modal-content{ background:#1e1e1e; border-radius:10px; padding:20px; max-width:400px; width:90%; text-align:left; position:relative; color:#eaeaea; transition: background 0.3s, color 0.3s;}
+body.light #gameModal .modal-content{ background:#fff; color:#111; }
+#gameModal .modal-content img{ width:100%; border-radius:5px; margin-bottom:15px; }
+#gameModal h2{ margin:10px 0; font-size:22px; }
+#gameModal p{ margin:5px 0; font-size:14px; line-height:1.5; color:#cfcfcf; }
+body.light #gameModal p{ color:#333; }
+#gameModal a{ display:inline-flex; align-items:center; gap:5px; margin-top:10px; padding:8px 15px; color:white; border-radius:6px; text-decoration:none; font-weight:bold; }
+#modalClose{ position:absolute; top:10px; right:15px; cursor:pointer; font-size:18px; font-weight:bold; color:#fff; }
+#modalClose:hover{ color:red; }
+.steam-icon{ width:18px; height:18px; vertical-align:middle; }
+.youtube-icon{ width:18px; height:18px; vertical-align:middle; }
+.modal-links{ display:flex; gap:10px; margin-top:10px; }
+.steam-btn{ background:#171a21; }
+.youtube-btn{ background:#b22222; }
+.load-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 15px; background:#555; color:white; font-weight:bold; border-radius:6px; cursor:pointer; text-decoration:none; transition: background 0.3s; }
+.load-btn:hover { background:#777; }
+.rating-bar{ display:flex; gap:5px; margin:3px 0; }
+.star{ color:#ffd700; font-size:16px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+    <div class="creators"><a href="yapanlar.html">Yapanlar</a></div>
+    <div class="site-title"><a href="#" style="color:white;text-decoration:none;">Game Station Hub</a></div>
+    <div class="search-theme">
+        <button id="themeToggle">🌙 Tema</button>
+        <div class="search-box"><input type="text" placeholder="Oyun ara..."></div>
+    </div>
+</div>
+
+<div class="info-box" id="longInfoBox">
+    <h1>Oyun Dünyasına Hoş Geldin 🎮</h1>
+    <p><strong>Game Station Hub</strong>, oyunları detaylı şekilde inceleyen bağımsız bir platformdur.</p>
+    <p>Burada bir oyunun atmosferini, hikayesini, mekaniklerini ve grafik kalitesini analiz edilmiş şekilde bulabilirsin.</p>
+    <p>Platformlar, puanlama ve Steam bağlantısı gibi detaylar ile oyun seçimini kolaylaştırıyoruz. Oyunun hikayesi, karakterleri ve oynanış hissi hakkında da detaylı bilgiler sunuyoruz.</p>
+</div>
+
+<div class="games" id="gamesContainer"></div>
+
+<div id="gameModal">
+  <div class="modal-content">
+    <span id="modalClose">&times;</span>
+    <img id="modalImg" src="">
+    <h2 id="modalTitle"></h2>
+    <p id="modalLongDesc"></p>
+    <p id="modalCategories"></p>
+    <p id="modalPlatforms"></p>
+    <p id="modalStorage"></p> <!-- BURASI EKLENDİ -->
+    <p id="modalYear"></p>
+    <p id="modalDifficulty"></p>
+    <p id="modalDuration"></p>
+    <p id="modalMeta"></p>
+    <p id="modalScore"></p>
+    <p id="modalPersonal"></p>
+    <div id="modalRatings">
+      <p>Alt Puanlar:</p>
+      <div id="modalRatingBars"></div>
+    </div>
+    <div class="modal-links">
+      <a id="modalSteam" class="steam-btn" href="#" target="_blank">Steam</a>
+      <a id="modalYoutube" class="youtube-btn" href="#" target="_blank">YouTube</a>
+      <a class="load-btn" href="#" target="_blank">🎮 Yükle</a>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const games = [
+
+
+
+
+{name:"Flat Heroes", 
+ categories:["Indie","Aksiyon","Platform","Tek Oyunculu","Multiplayer"], 
+ img:"görseller/202507191752890564508372.jpg", 
+ longDesc:"Flat Heroes, minimalist grafikleri ve hızlı tempolu oynanışı ile dikkat çeken bir platformer.", 
+ platforms:"PC, Switch", 
+ year:"Çıkış Yılı: 2020", 
+ difficulty:"Zorluk: zor", 
+ duration:"Oynanış Süresi: 5-10 saat", 
+ score:"10/9", 
+storage:"500 MB",
+ meta:"Metacritic: 82",
+ personal:"Benim yorumum: tek kişilik ve arkadaşlar ile oynanabilen en iyi oyunlar arasına girer  başta kolay gelebilir  ama sonradan baya zorluyor haberiniz olsun (:.",
+ ratings:{ Grafik:4, Mekanik:4, Hikaye:2 },
+ steam:"https://store.steampowered.com/app/508790/Flat_Heroes/",
+ youtube:"https://www.youtube.com/watch?v=pn0usiJR6HE",
+ download:"https://gamejolt.com/games/FlatHeroes/255033"
+},
+
+
+
+{name:"celeste", 
+ categories:["Indie","Aksiyon","Platform","Tek Oyunculu"], 
+ img:"görseller/R.jpeg", 
+ longDesc:"celeste, minimalist grafikleri ve akıcı ve tempolu oynanışı ile dikkat çeken bir platformer.", 
+ platforms:"PC,macos,nintendo,linux,ps 4,xbox one", 
+ year:"Çıkış Yılı: 2018", 
+ difficulty:"Zorluk: orta", 
+ duration:"Oynanış Süresi: 8-10 saat", 
+ score:"10/9", 
+storage:"1 gb",
+ meta:"Metacritic: 92",
+ personal:"Benim yorumum: tek kişilik ve arkadaşlar ile oynanabilen en iyi oyunlar arasına girer  başta kolay gelebilir  ama sonradan baya zorluyor haberiniz olsun (:.",
+ ratings:{ Grafik:3, Mekanik:5, Hikaye:4 },
+ steam:"https://store.steampowered.com/app/504230/Celeste/",
+ youtube:"https://www.youtube.com/watch?v=iofYDsA2yqg",
+ download:"https://www.oyunindir.vip/pc-oyun-indir/celeste-indir-full.html"
+},
+
+
+
+
+  {name:"The messenger", 
+  categories:["Indie","Aksiyon","Platform","Tek Oyunculu"], 
+  img:"görseller/3603545-the-messenger-nintendo-switch-front-cover.jpg", 
+  longDesc:"The Messenger, retro tarzı 2D platform öğeleri ile modern oynanışı birleştiren, hızlı tempolu ve esprili bir aksiyon-platformer. Zaman yolculuğu mekaniği ve zekice tasarlanmış seviyeleriyle öne çıkıyor.", 
+  platforms:"PC,switch,ps 4,xbox one", 
+  year:"Çıkış Yılı: 2018", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 8-12 saat", 
+  score:"10/10", 
+  storage:"500 MB",
+  meta:"Metacritic: 85",
+  personal:"çok güzel bi oyun  özellikle oyunun başında sıkılabilirsiniz ama oyunda zaman yolculuğunu açınca daha bi ayrı sarıyor  sadece tek bi sıkıntısı var  çok fazla git gel yapıyoruz aynı yerde(:.",
+  ratings:{ Grafik:3, Mekanik:4, Hikaye:3 },
+  steam:"https://store.steampowered.com/app/764790/The_Messenger/",
+  youtube:"https://www.youtube.com/watch?v=qJf9edBS0TQ",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/the-messenger-indir-full-son-surum.html"
+  },
+
+  {name:"no ı am not; human ", 
+  categories:["Indie","Aksiyon","gerilim","korku","Tek Oyunculu"], 
+  img:"görseller/OIP (1).webp", 
+  longDesc:"I Am Not Human, karanlık atmosferi ve psikolojik gerilim öğeleriyle öne çıkan, oyuncuyu sürekli tetikte tutan bir korku deneyimi sunar. Gizemli olaylar ve seçim odaklı ilerleyişiyle dikkat çeker.", 
+  platforms:"PC", 
+  year:"Çıkış Yılı: 2024", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 2-4 saat", 
+  score:"10/6", 
+  storage:"1 gb",
+  meta:"Metacritic: bulunmuyor ):",
+  personal:"çok güzel bi oyun  özellikle oyunun başında sıkılabilirsiniz ama oyunda zaman yolculuğunu açınca daha bi ayrı sarıyor  sadece tek bi sıkıntısı var  çok fazla git gel yapıyoruz aynı yerde(:.",
+  ratings:{ Grafik:3, Mekanik:2, Hikaye:4 },
+  steam:"https://store.steampowered.com/app/3180070/No_Im_not_a_Human/",
+  youtube:"https://www.youtube.com/watch?v=1e7pfUjvr_I",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/no-im-not-a-human-indir-full.html"
+  },
+
+
+  {name:"Goose goose duck ", 
+  categories:["Indie","Aksiyon","gerilim","korku","Tek Oyunculu"], 
+  img:"görseller/OIP.webp", 
+  longDesc:"Goose Goose Duck, sosyal çıkarım türünde, oyuncuların görev yaparken aralarındaki “hainleri” bulmaya çalıştığı kaotik ve eğlenceli bir multiplayer deneyimi sunar. Among Us’a benzer yapıyı alıp daha fazla rol, sesli sohbet ve karmaşa ile genişletir.", 
+  platforms:"PC,android.ios", 
+  year:"Çıkış Yılı: 2021", 
+  difficulty:"Zorluk: kolay", 
+  duration:"Oynanış Süresi: sınırsız", 
+  score:"10/8", 
+ storage:"500 MB",
+  meta:"Metacritic: bulunmuyor ):",
+  personal:"güzel oyun among us benzeri ama  tek sıkıntısı şu  bazen lobilerden  hiçbişey yokken atıyolar.",
+  ratings:{ Grafik:4, Mekanik:2, Hikaye:1 },
+  steam:"https://store.steampowered.com/app/1568590/Goose_Goose_Duck/",
+  youtube:"https://www.youtube.com/watch?v=y7Mu9AozDbo&t=6633s",
+  download:"https://store.steampowered.com/app/1568590/Goose_Goose_Duck/"
+  },
+
+  {name:"Among us", 
+  categories:["Indie","Aksiyon","gerilim","korku","Tek Oyunculu"], 
+  img:"görseller/a.webp", 
+  longDesc:"Among Us, takım çalışması ve ihanet üzerine kurulu, oyuncuların görevleri tamamlamaya çalışırken aralarındaki sahtekarları bulduğu popüler bir sosyal çıkarım oyunudur. Basit görünse de arkadaş ortamında ciddi kaos çıkarır.", 
+  platforms:"PC,android.ios,ps,xbox,switch", 
+  year:"Çıkış Yılı: 2018", 
+storage:"500 MB",
+  difficulty:"Zorluk: kolay", 
+  duration:"Oynanış Süresi: sınırsız", 
+  score:"10/8", 
+  meta:"Metacritic: 85",
+  personal:"güzel oyun  ama  tek sıkıntısı şu  bazen lobilerden  hiçbişey yokken atıyolar.",
+  ratings:{ Grafik:4, Mekanik:2, Hikaye:1 },
+  steam:"https://store.steampowered.com/app/945360/Among_Us/",
+  youtube:"https://www.youtube.com/watch?v=_4miMaWf3n4",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/among-us-indir-picko.html"
+  },
+
+
+  {name:"The Walking Dead: The Telltale Definitive Series", 
+  categories:["Indie","Aksiyon","gerilim","korku","Tek Oyunculu","şeçim"], 
+  img:"görseller/ben.webp", 
+  longDesc:"The Walking Dead: The Telltale Definitive Series, oyuncunun verdiği kararlarla şekillenen güçlü hikayesiyle öne çıkan, duygusal ve seçim odaklı bir macera deneyimi sunar. Tüm sezonları tek pakette toplayarak Clementine’in baştan sona yolculuğunu yaşatır.", 
+  platforms:"PC,ps 4,xbox one", 
+  year:"Çıkış Yılı: 2019", 
+  difficulty:"Zorluk: kolay", 
+  duration:"Oynanış Süresi: 50 saat", 
+  score:"10/6", 
+  meta:"Metacritic: 82",
+  personal:"güzel oyun ama grafiği ve hikayesi biraz sönük kalmış bence",
+  storage:"12 gb",
+  ratings:{ Grafik:2, Mekanik:4, Hikaye:2 },
+  steam:"https://store.steampowered.com/app/1449690/The_Walking_Dead_The_Telltale_Definitive_Series/",
+  youtube:"https://www.youtube.com/watch?v=N40uY51s5Z0",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/the-walking-dead-destinies-indir-full.html"
+  },
+
+
+  {name:"Mafia: Definitive Edition", 
+  categories:["Aksiyon","Tek Oyunculu","hikaye odaklı"], 
+  img:"görseller/OIP.jpeg", 
+  longDesc:"1930’ların Amerika’sında geçer. Sıradan bir taksi şoförü olan Tommy Angelo, mafyanın içine karanlık ve tehlikeli bir dünyaya çekilir. Salieri ailesine girip yükselirken ihanet, suç ve para arasında kalırsın — gerçek bir mafya hikayesi.", 
+  platforms:"PC,ps 4,xbox one", 
+  year:"Çıkış Yılı: 2020", 
+  difficulty:"Zorluk: kolay", 
+  duration:"Oynanış Süresi: 25-40 saat", 
+  score:"10/7", 
+  meta:"Metacritic: 78",
+  personal:"tam bir mafya oyunu babo ama görev yerleri çok uzak oyunun yarı zamanı araba sürmeye gidiyor.",
+  storage:"50 gb",
+  ratings:{ Grafik:5, Mekanik:3, Hikaye:4 },
+  steam:"https://store.steampowered.com/app/1030840/Mafia_Definitive_Edition/",
+  youtube:"https://www.youtube.com/watch?v=s2lGEhSlOTY",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/mafia-definitive-edition-indir-fcio6.html"
+  },
+
+ {name:"Mafia II: Definitive Edition", 
+  categories:["Aksiyon","Tek Oyunculu","hikaye odaklı"], 
+  img:"görseller/ab.jpeg", 
+  longDesc:"1930’ların Amerika’sında geçer. Sıradan bir taksi şoförü olan Tommy Angelo, mafyanın içine karanlık ve tehlikeli bir dünyaya çekilir. Salieri ailesine girip yükselirken ihanet, suç ve para arasında kalırsın — gerçek bir mafya hikayesi.", 
+  platforms:"PC,ps 4,xbox one", 
+  year:"Çıkış Yılı: 2020", 
+  difficulty:"Zorluk: kolay", 
+  duration:"Oynanış Süresi: 25-40 saat", 
+  score:"10/7", 
+  meta:"Metacritic: 72",
+  personal:"tam bir mafya oyunu babo ama görev yerleri çok uzak oyunun yarı zamanı araba sürmeye gidiyor.",
+  storage:"50 gb",
+  ratings:{ Grafik:5, Mekanik:4, Hikaye:3 },
+  steam:"https://store.steampowered.com/app/1030830/Mafia_II_Definitive_Edition/",
+  youtube:"https://www.youtube.com/watch?v=wHoqwphzhzc",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/full-oyun-indir/mafia-2-definitive-edition-indir-full.html"
+  },
+
+
+   {name:"Mafia III: Definitive Edition", 
+  categories:["Aksiyon","Tek Oyunculu","hikaye odaklı"], 
+  img:"görseller/DJx1Pb5sQon2SKR1s6RKmAaAllbz2BCG.avif", 
+  longDesc:"1930’ların Amerika’sında geçer. Sıradan bir taksi şoförü olan Tommy Angelo, mafyanın içine karanlık ve tehlikeli bir dünyaya çekilir. Salieri ailesine girip yükselirken ihanet, suç ve para arasında kalırsın — gerçek bir mafya hikayesi.", 
+  platforms:"PC,ps 4,xbox one", 
+  year:"Çıkış Yılı: 2020", 
+  difficulty:"Zorluk: kolay", 
+  duration:"Oynanış Süresi: 25-35 saat", 
+  score:"10/7", 
+  meta:"Metacritic: 71",
+  personal:"tam bir mafya oyunu babo ama görev yerleri çok uzak oyunun yarı zamanı araba sürmeye gidiyor.",
+  storage:"50 gb",
+  ratings:{ Grafik:5, Mekanik:4, Hikaye:3 },
+  steam:"https://store.steampowered.com/app/360430/Mafia_III_Definitive_Edition/",
+  youtube:"https://www.youtube.com/watch?v=kmKOLvnullE",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/mafia-3-definitive-edition-indir-full-surum-2020.html"
+  },
+
+   {name:"blasphemous", 
+  categories:["Aksiyon","Tek Oyunculu","hikaye odaklı","Souls-like","ındıe","Metroidvania"], 
+  img:"görseller/yardım.webp", 
+  longDesc:"Karanlık ve dini temalı bir dünyada “The Penitent One” olarak lanetli bir döngüde savaşır ve günah dolu varlıklarla mücadele edersin. Hikaye açık açık anlatılmaz, parçaları kendin toplarsın — biraz Dark Souls kafası ama 2D. Atmosferi resmen boğucu ama bağımlılık yapıyor.", 
+  platforms:"PC,ps 4,xbox one,nintendo switch", 
+  year:"Çıkış Yılı: 2019", 
+  difficulty:"Zorluk: zor", 
+  duration:"Oynanış Süresi: 20 saat", 
+  score:"10/7", 
+  meta:"Metacritic: 77",
+  personal:"müq oyun 2d platform ama aşırı zor oyun be bro",
+  storage:"2 gb",
+  ratings:{ Grafik:3, Mekanik:5, Hikaye:5 },
+  steam:"https://store.steampowered.com/app/774361/Blasphemous/",
+  youtube:"https://www.youtube.com/watch?v=T3SxYMu5qGY",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/blasphemous-indir-full.html"
+  },
+
+
+   {name:"blasphemous 2", 
+  categories:["Aksiyon","Tek Oyunculu","hikaye odaklı","Souls-like","ındıe","Metroidvania"], 
+  img:"görseller/aaa.webp", 
+  longDesc:"İlk oyunun devamı. Yine Penitent One’sın ama bu sefer dünya daha geniş, mekanikler daha akıcı ve build çeşitliliği artmış. Yani “acı aynı acı ama artık daha profesyonel sunuluyor.”", 
+  platforms:"PC,ps 5,xbox series,nintendo switch", 
+  year:"Çıkış Yılı: 2023", 
+  difficulty:"Zorluk: zor", 
+  duration:"Oynanış Süresi: 20 saat", 
+  score:"10/7", 
+  meta:"Metacritic: 84",
+  personal:"müq oyun 2d platform ama aşırı zor oyun be bro",
+  storage:"5 gb",
+  ratings:{ Grafik:3, Mekanik:5, Hikaye:5 },
+  steam:"https://store.steampowered.com/app/2114740/Blasphemous_2/",
+  youtube:"https://www.youtube.com/watch?v=6C6_dd73NtU",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/blasphemous-2-indir-full.html"
+  },
+
+   {name:"Escape the Backrooms", 
+  categories:["Aksiyon","Tek Oyunculu","korku",,"ındıe","gerilim","çok oyunculu"], 
+  img:"görseller/sasa.webp", 
+  longDesc:"Escape the Backrooms, sonsuz gibi görünen sarı ofis koridorlarında (Backrooms evreni) hayatta kalmaya çalıştığın bir korku oyunudur. Tek başına ya da arkadaşlarınla farklı “level”lardan kaçmaya çalışırsın. Bulmacalar çözerken yaratıklardan saklanırsın… ve en kötü kısmı: ses çıkarırsan yakalanırsın. Ortam gerilimi yavaş yavaş tırmandırır, sonra bir anda üstüne çöker.”", 
+  platforms:"PC,ps 5,xbox series,nintendo switch", 
+  year:"Çıkış Yılı: 2023", 
+  difficulty:"Zorluk: zor", 
+  duration:"Oynanış Süresi: 20 saat", 
+  score:"10/9", 
+  meta:"Metacritic: 71",
+  personal:"tam bi backrooms oyunu aşırı korkunç",
+  storage:"25 gb",
+  ratings:{ Grafik:3, Mekanik:2, Hikaye:5 },
+  steam:"https://store.steampowered.com/app/1943950/Escape_the_Backrooms/",
+  youtube:"https://www.youtube.com/watch?v=6xbnqo48K2c",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/escape-the-backrooms-indir-full-cio1.html"
+  },
+
+
+
+  {name:"Backrooms: Escape Together", 
+  categories:["Aksiyon","Tek Oyunculu","korku",,"ındıe","gerilim","çok oyunculu"], 
+  img:"görseller/asasdada.jpeg", 
+  longDesc:"Backrooms: Escape Together, Backrooms evreninde geçen co-op korku oyunudur. Oyuncular birlikte farklı level’lardan kaçmaya çalışır, bulmacaları çözer ve yaratıklardan saklanır. Takım çalışması önemli ama panik olunca herkes dağılıyor 😄", 
+  platforms:"PC", 
+  year:"Çıkış Yılı: 2022", 
+  difficulty:"Zorluk: zor", 
+  duration:"Oynanış Süresi: 20 saat", 
+  score:"10/9", 
+  meta:"Metacritic: 71",
+  personal:"tam bi backrooms oyunu aşırı korkunç",
+  storage:"10 gb",
+  ratings:{ Grafik:5, Mekanik:4, Hikaye:2 },
+  steam:"https://store.steampowered.com/app/2141730/Backrooms_Escape_Together/",
+  youtube:"https://www.youtube.com/watch?v=jmv21__96HA",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/backrooms-escape-together-indir-full.html"
+  },
+
+
+{name:"RV There Yet?", 
+  categories:["Aksiyon","Tek Oyunculu","fizik tabanlı","ındıe","çok oyunculu"], 
+  img:"görseller/sasadla kda.webp", 
+  longDesc:"RV There Yet?, arkadaşlarınla birlikte hurda gibi bir karavanı (RV) zorlu arazilerden geçirerek eve dönmeye çalıştığın kaotik bir co-op oyunudur. Herkes farklı iş yapar: biri sürer, biri halat (winch) kullanır, biri tamir eder… ama genelde herkes batırır 😄 Fizik motoru biraz “bozuk ama komik” olduğu için oyun kaos + kahkaha üzerine kurulu.", 
+  platforms:"PC", 
+  year:"Çıkış Yılı: 2025", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 10 saat", 
+  score:"10/10", 
+  meta:"Metacritic: 74",
+  personal:"araba sürmelik çıtır oyun",
+  storage:"12 gb",
+  ratings:{ Grafik:5, Mekanik:5, Hikaye:2 },
+  steam:"https://store.steampowered.com/app/3949040/RV_There_Yet/",
+  youtube:"https://www.youtube.com/watch?v=H7mXFwVNX6Y",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/rv-there-yet-indir-full.html"
+  },
+{name:"REPO", 
+  categories:["Aksiyon","Tek Oyunculu","korku","ındıe","gerilim","çok oyunculu"], 
+  img:"görseller/repo.webp", 
+  longDesc:"R.E.P.O., arkadaşlarınla birlikte korku dolu haritalara girip değerli eşyaları toplayıp kaçmaya çalıştığın co-op bir korku oyunudur. Ama olay sadece yaratıklar değil… fizik sistemi yüzünden taşıdığın şeyler düşer, kırılır ve her şey kaosa döner.", 
+  platforms:"PC", 
+  year:"Çıkış Yılı: 2025", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: sınırsız", 
+  score:"10/10", 
+  meta:"Metacritic: 80",
+  personal:"iyi bi oyun ama aşırı korkunç ekip oyunu",
+  storage:"10 gb",
+  ratings:{ Grafik:5, Mekanik:5, Hikaye:2 },
+  steam:"https://store.steampowered.com/app/3241660/REPO/",
+  youtube:"https://www.youtube.com/watch?v=oSfoK8eSeD8",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/r-e-p-o-indir-full.html"
+  },
+{name:"Cyber Hook", 
+  categories:["Aksiyon","Tek Oyunculu","fizik tabanlı","ındıe","çok oyunculu","parkour","hız"], 
+  img:"görseller/cyber.webp", 
+  longDesc:"Cyber Hook, yüksek hızda parkur yaptığın, grappling hook (kanca) ile uçtuğun ve zamanı yavaşlatabildiğin bir 3D platform oyunudur. Refleks + akıcılık tamamen oyunun olayı. Düşersen direkt ölürsün, yani “hata affetmez ama öğrenince uçarsın.”", 
+  platforms:"PC", 
+  year:"Çıkış Yılı: 2020", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 8 saat", 
+  score:"10/10", 
+  meta:"Metacritic: 80",
+  personal:"aşırı tempolu bi oyun müq oyun sevdim sadece biraz zor",
+  storage:"4 gb",
+  ratings:{ Grafik:4, Mekanik:5, Hikaye:3 },
+  steam:"https://store.steampowered.com/app/1130410/Cyber_Hook/",
+  youtube:"https://www.youtube.com/watch?v=lyvZcJ8q1rE",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/cyber-hook-indir-full-cio1.html"
+  },
+
+{name:"scam line", 
+  categories:["Aksiyon","yalancılık","ındıe","çok oyunculu","taktik","casual"], 
+  img:"görseller 2/sasadaşf w.webp", 
+  longDesc:"Scamline, hızlı tempolu ve birbirinden farklı mini oyunlardan oluşan bir party/indie oyundur. Oyuncular kısa sürede değişen görevlerde refleks, dikkat ve bazen de şanslarını kullanarak kazanmaya çalışır. Her mini oyun farklı mekanik sunduğu için sürekli tempo değişir ve kaos hissi oluşur.", 
+  platforms:"PC", 
+  year:"Çıkış Yılı: 2023", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: sınırsız", 
+  score:"10/10", 
+  meta:"Metacritic: 70",
+  personal:"yalan üzerine kurulmuş bi oyun dikkat edin cehennemlik olacak kadarda yalan söylemeyin",
+  storage:"3 gb",
+  ratings:{ Grafik:4, Mekanik:5, Hikaye:3 },
+  steam:"https://store.steampowered.com/app/2794590/Scam_Line/",
+  youtube:"https://www.youtube.com/watch?v=igHsL5uTJ4Y",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/scam-line-indir-full.html"
+  },
+
+{name:"DAVE THE DIVER", 
+  categories:["Aksiyon","simulasyon","ındıe","rpg","taktik","yönetim"], 
+  img:"görseller 2/adldırma.webp", 
+  longDesc:"Dave the Diver, gündüzleri denize dalıp balık avladığın, geceleri ise sushi restoranı işlettiğin bir macera-simülasyon oyunudur. Keşif, yönetim ve hafif RPG elementleri birleşir. “Gündüz balıkçı, gece işletmeci” döngüsü bağımlılık yapar.", 
+  platforms:"PC,nintendoswitch,ps4,ps5", 
+  year:"Çıkış Yılı: 2023", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 30 saat", 
+  score:"10/8", 
+  meta:"Metacritic: 90",
+  personal:"güzel bir balıkçılık oyunu hem restorant işletiyoruz hemde balık tutuyoruz",
+  storage:"10 gb",
+  ratings:{ Grafik:3, Mekanik:5, Hikaye:4 },
+  steam:"https://store.steampowered.com/app/1868140/DAVE_THE_DIVER/",
+  youtube:"https://www.youtube.com/watch?v=p85VHMpE0to",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/dave-the-diver-indir-full-cio1.html"
+  },
+{name:"🌳 Terraria", 
+  categories:["Aksiyon","simulasyon","taktik","yönetim,sandbox,inşa,hayatta kalma,macera"], 
+  img:"görseller 2/0e9ea4c4c1288921e5427abb1e4fc1ba.jpg", 
+  longDesc:"Terraria, 2D bir sandbox hayatta kalma oyunudur. Kaynak toplar, base kurar, boss keser ve dünyayı keşfedersin. Başta basit gibi durur ama ilerledikçe “build + combat + keşif” üçlüsü baya derinleşir. Resmen 2D Minecraft ama daha çok aksiyon.", 
+  platforms:"PC,android,ios,nintendo switch,ps,xbox", 
+  year:"Çıkış Yılı: 2011", 
+  difficulty:"Zorluk: zor", 
+  duration:"Oynanış Süresi: 50 saat", 
+  score:"10/6", 
+  meta:"Metacritic: 83",
+  personal:"hayatta kalma oyunu ama müq baboo",
+  storage:"1 gb",
+  ratings:{ Grafik:1, Mekanik:5, Hikaye:1 },
+  steam:"https://store.steampowered.com/app/105600/Terraria/",
+  youtube:"https://www.youtube.com/watch?v=6nUvWkD8rAE",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/terraria-full-turkce-indir.html"
+  },
+
+ 
+  {name:"⛏️ minecraft", 
+  categories:["Aksiyon","simulasyon","taktik","yönetim,sandbox,inşa,hayatta kalma,macera"], 
+  img:"görseller 2/beautiful-minecraft-pink-mountain-jeiwb83n9yvg474y.jpg", 
+  longDesc:"Minecraft, bloklardan oluşan açık dünyada istediğini yapabildiğin bir sandbox oyunudur. Hayatta kalabilir, dev yapılar inşa edebilir veya tamamen yaratıcılığa odaklanabilirsin. Oyunun sınırı yok, sınırı oyuncu belirler.", 
+  platforms:"PC,android,ios,nintendo switch,ps,xbox", 
+  year:"Çıkış Yılı: 2011", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: sınırsız", 
+  score:"10/9", 
+  meta:"Metacritic: 93",
+  personal:"hayatta kalma oyunu ama müq baboo",
+  storage:"2 gb",
+  ratings:{ Grafik:3, Mekanik:4, Hikaye:2 },
+  steam:"https://tlauncher.org/en/",
+  youtube:"https://www.youtube.com/watch?v=MmB9b5njVbA",
+  download:"https://tlauncher.org/en/"
+  },
+
+  {name:"☕ Cuphead", 
+  categories:["Aksiyon","platform","simulasyon","ındıe"], 
+  img:"görseller 2/asasasa.webp", 
+  longDesc:"Cuphead, 1930’lar çizgi film tarzında tasarlanmış, boss savaşlarına odaklı zor bir platform-aksiyon oyunudur. Cuphead ve kardeşi Mugman olarak şeytana olan borcunu ödemek için tehlikeli düşmanlarla savaşırsın. Görünüşü tatlı ama oyun resmen sabır testi.", 
+  platforms:"PC,nintendo switch,ps,xbox", 
+  year:"Çıkış Yılı: 2017", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 10 saat", 
+  score:"10/10", 
+  meta:"Metacritic: 88",
+  personal:"çizgi film tarzı müq oyun",
+  storage:"5 gb",
+  ratings:{ Grafik:4, Mekanik:3, Hikaye:5 },
+  steam:"https://store.steampowered.com/app/268910/Cuphead/",
+  youtube:"https://www.youtube.com/watch?v=NN-9SQXoi50",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/cuphead-indir-full-turkce-update-kurulum.html"
+  },
+
+{name:"🐭 Mouse P.I. For Hire", 
+  categories:["Aksiyon","FPS","indie","retro"], 
+  img:"görseller 2/OIP.webp", 
+  longDesc:"Mouse P.I. For Hire, 1930’ların çizgi film estetiğini FPS türüyle birleştiren stil sahibi bir aksiyon oyunudur. Dedektif bir fare olarak suç dolu şehirde düşmanlarla çatışır, görevleri tamamlarsın. Eski çizgi filmler gibi görünür ama oynanışı hızlı ve kaotik.", 
+  platforms:"PC,ps5", 
+  year:"Çıkış Yılı: 2026", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 6-8 saat", 
+  score:"10/10", 
+  meta:"Metacritic: 88 ",
+  personal:"tarzı aşırı iyi fps + çizgi film karışımı değişik bi kafa",
+  storage:"10 gb",
+  ratings:{ Grafik:5, Mekanik:4, Hikaye:3 },
+  steam:"https://store.steampowered.com/app/2416450/MOUSE_PI_For_Hire/",
+  youtube:"https://www.youtube.com/watch?v=4vm7bHKIoI8",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/mouse-p-i-for-hire-indir-full.html"
+},
+
+{name:"☢️ Metro 2033 Redux", 
+  categories:["Aksiyon","FPS","korku","hikaye"], 
+  img:"görseller 2/metro.webp", 
+  longDesc:"Metro 2033 Redux, nükleer savaş sonrası Moskova metrosunda geçen atmosferik bir FPS oyunudur. Artyom olarak mutantlarla, haydutlarla ve karanlık güçlerle mücadele edersin. Hikaye odaklı ilerleyişi ve karanlık atmosferiyle öne çıkar.", 
+  platforms:"PC,PlayStation,Xbox", 
+  year:"Çıkış Yılı: 2014", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 9-12 saat", 
+  score:"8.5/10", 
+  meta:"Metacritic: 85",
+  personal:"atmosfer efsane ama oynanış bazen biraz eski hissettiriyor yine de hikaye için oynanır",
+  storage:"10 gb",
+  ratings:{ Grafik:4, Mekanik:3, Hikaye:5 },
+  steam:"https://store.steampowered.com/app/286690/Metro_2033_Redux/",
+  youtube:"https://www.youtube.com/watch?v=QThDHIu8sZE",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/metro-2033-redux-turkce-indir-full-tek-link-torrent.html"
+},
+
+
+{name:"☢️ Metro: Last Light Redux", 
+  categories:["Aksiyon","FPS","korku","hikaye"], 
+  img:"görseller 2/metro.webp", 
+  longDesc:"Metro: Last Light Redux, Metro 2033’ün devamı niteliğinde, daha gelişmiş mekanikler ve daha akıcı oynanış sunan bir FPS oyunudur. Artyom’un hikayesi derinleşir ve metrodaki siyasi çatışmalar ön plana çıkar.", 
+  platforms:"PC,PlayStation,Xbox", 
+  year:"Çıkış Yılı: 2014", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 10-13 saat", 
+  score:"9/10", 
+  meta:"Metacritic: 82",
+  personal:"ilk oyuna göre daha akıcı ama bazı yerler fazla lineer kalıyor yine de en dengeli metro oyunu bu",
+  storage:"12 gb",
+  ratings:{ Grafik:4, Mekanik:5, Hikaye:4 },
+  steam:"https://store.steampowered.com/app/287390/Metro_Last_Light_Redux/",
+  youtube:"https://www.youtube.com/watch?v=2djDE_kwH3Q",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/metro-last-light-redux-turkce-indir-full-tek-link.html"
+},
+
+
+{name:"☢️ Metro Exodus", 
+  categories:["Aksiyon","FPS","açık dünya","hikaye"], 
+  img:"görseller 2/metro.webp", 
+  longDesc:"Metro Exodus, seriyi açık alanlara taşıyan, yarı açık dünya yapısına sahip bir FPS oyunudur. Artyom ile metrodan çıkıp Rusya’nın farklı bölgelerinde hayatta kalmaya çalışırsın. Keşif, hikaye ve atmosfer birleşimi güçlüdür.", 
+  platforms:"PC,PlayStation,Xbox", 
+  year:"Çıkış Yılı: 2019", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 15-20 saat", 
+  score:"9/10", 
+  meta:"Metacritic: 82",
+  personal:"grafikler ve ortam çok iyi ama metro tünel hissi biraz kaybolmuş yine de en büyük ve dolu oyun bu",
+  storage:"60 gb",
+  ratings:{ Grafik:5, Mekanik:5, Hikaye:4 },
+  steam:"https://store.steampowered.com/app/412020/Metro_Exodus/",
+  youtube:"https://www.youtube.com/watch?v=fbbqlvuovQ0",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/metro-exodus-indir-full-tum-dlc-tek-link.html"
+},
+
+
+{name:"🚗 Grand Theft Auto V", 
+  categories:["Aksiyon","açık dünya","hikaye","suç"], 
+  img:"görseller 2/gta 5.webp", 
+  longDesc:"Grand Theft Auto V, Los Santos şehrinde geçen geniş açık dünyası ve üç farklı karakterli hikaye yapısıyla öne çıkan bir aksiyon oyunudur. Michael, Franklin ve Trevor arasında geçiş yaparak görevleri tamamlarsın.", 
+  platforms:"PC,PlayStation,Xbox", 
+  year:"Çıkış Yılı: 2013", 
+  difficulty:"Zorluk: kolay", 
+  duration:"Oynanış Süresi: 25-35 saat", 
+  score:"9.5/10", 
+  meta:"Metacritic: 97",
+  personal:"oyun çok iyi ama artık fazla uzadı online kısmı olmasa bu kadar tutulmazdı",
+  storage:"110 gb",
+  ratings:{ Grafik:5, Mekanik:5, Hikaye:4 },
+  steam:"https://www.oyunindir.vip/pc-oyun-indir/gta-5-enhanced-indir-full-xc6g.html",
+  youtube:"https://www.youtube.com/@RockstarGames",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/gta-5-enhanced-indir-full-xc6g.html"
+},
+
+
+{name:"🚗 Grand Theft Auto IV", 
+  categories:["Aksiyon","açık dünya","hikaye","suç"], 
+  img:"görseller 2/gta 4.jpg", 
+  longDesc:"Grand Theft Auto IV, Liberty City’de geçen daha karanlık ve gerçekçi tonuyla öne çıkan bir açık dünya oyunudur. Niko Bellic’in Amerika’daki hayat mücadelesini konu alır.", 
+  platforms:"PC,PlayStation,Xbox", 
+  year:"Çıkış Yılı: 2008", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 20-30 saat", 
+  score:"9/10", 
+  meta:"Metacritic: 98",
+  personal:"hikaye çok sağlam ama araç sürüşü bazen aşırı ağır hissettiriyor",
+  storage:"25 gb",
+  ratings:{ Grafik:4, Mekanik:3, Hikaye:5 },
+  steam:"https://store.steampowered.com/app/12210/Grand_Theft_Auto_IV_The_Complete_Edition/?curator_clanid=1541443",
+  youtube:"https://www.youtube.com/@RockstarGames",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/gta-4-indir-full-turkce.html"
+},
+
+
+{name:"🤠 Red Dead Redemption", 
+  categories:["Aksiyon","açık dünya","hikaye","western"], 
+  img:"görseller 2/rdr2.webp", 
+  longDesc:"Red Dead Redemption, vahşi batı temasında geçen, John Marston’un hikayesini anlatan açık dünya bir aksiyon oyunudur. Hikaye anlatımı ve atmosferiyle dikkat çeker.", 
+  platforms:"PlayStation,Xbox", 
+  year:"Çıkış Yılı: 2010", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 20-25 saat", 
+  score:"9.5/10", 
+  meta:"Metacritic: 95",
+  personal:"hikaye çok iyi ama günümüzde mekanikler biraz eski kalıyor",
+  storage:"10 gb",
+  ratings:{ Grafik:4, Mekanik:3, Hikaye:5 },
+  steam:"https://www.oyunindir.vip/pc-oyun-indir/red-dead-redemption-1-indir-xrp28r.html",
+  youtube:"https://www.youtube.com/@RockstarGames",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/red-dead-redemption-1-indir-xrp28r.html"
+},
+
+{name:"🤠 Red Dead Redemption 2", 
+  categories:["Aksiyon","açık dünya","hikaye","western"], 
+  img:"görseller 2/rdr2.webp", 
+  longDesc:"Red Dead Redemption 2, Arthur Morgan’ın hikayesini anlatan, detay seviyesi ve gerçekçiliğiyle öne çıkan geniş açık dünya oyunudur. Hikaye, karakterler ve atmosfer birleşimi oldukça güçlüdür.", 
+  platforms:"PC,PlayStation,Xbox", 
+  year:"Çıkış Yılı: 2018", 
+  difficulty:"Zorluk: orta", 
+  duration:"Oynanış Süresi: 40-60 saat", 
+  score:"10/10", 
+  meta:"Metacritic: 97",
+  personal:"detay seviyesi ve hikaye efsane ama oyun temposu bazen fazla yavaş kalabiliyor",
+  storage:"150 gb",
+  ratings:{ Grafik:5, Mekanik:4, Hikaye:5 },
+  steam:"https://www.oyunindir.vip/pc-oyun-indir/red-dead-redemption-2-indir-xrp353olevi.html",
+  youtube:"https://www.youtube.com/@RockstarGames",
+  download:"https://www.oyunindir.vip/pc-oyun-indir/red-dead-redemption-2-indir-xrp353olevi.html"
+},
+
+]
+
+
+const gamesContainer = document.getElementById("gamesContainer");
+const modal = document.getElementById("gameModal");
+
+function createStars(count){
+  let starsHTML = '';
+  for(let i=0;i<5;i++){
+    starsHTML += `<span class="star">${i<count?'★':'☆'}</span>`;
+  }
+  return starsHTML;
+}
+
+// 🔥 OYUNLARI ÇİZEN FONKSİYON
+function renderGames(gameList){
+  gamesContainer.innerHTML = "";
+
+  gameList.forEach(game => {
+    const card = document.createElement("div");
+    card.className = "game-card";
+
+    card.innerHTML = `
+      <img src="${game.img}" alt="${game.name}">
+      <h3>${game.name}</h3>
+      <p>Kategoriler: ${game.categories.join(", ")}</p>
+    `;
+
+    card.addEventListener("click", () => {
+      document.getElementById("modalImg").src = game.img;
+      document.getElementById("modalTitle").innerText = game.name;
+      document.getElementById("modalLongDesc").innerText = game.longDesc;
+      document.getElementById("modalCategories").innerText = "Türler: " + game.categories.join(", ");
+      document.getElementById("modalPlatforms").innerText = "Platformlar: " + game.platforms;
+      document.getElementById("modalStorage").innerText = "Depolama Alanı: " + game.storage;
+      document.getElementById("modalYear").innerText = game.year;
+      document.getElementById("modalDifficulty").innerText = game.difficulty;
+      document.getElementById("modalDuration").innerText = game.duration;
+      document.getElementById("modalMeta").innerText = game.meta;
+      document.getElementById("modalScore").innerText = "Benim Puanım: " + game.score;
+      document.getElementById("modalPersonal").innerText = game.personal;
+
+      const ratingBars = document.getElementById("modalRatingBars");
+      ratingBars.innerHTML = '';
+      for(const key in game.ratings){
+        ratingBars.innerHTML += `<div>${key}: ${createStars(game.ratings[key])}</div>`;
+      }
+
+      document.getElementById("modalSteam").href = game.steam;
+      document.getElementById("modalYoutube").href = game.youtube;
+      document.querySelector(".load-btn").href = game.download;
+
+      modal.style.display = "flex";
+    });
+
+    gamesContainer.appendChild(card);
+  });
+}
+
+// 🔍 ARAMA SİSTEMİ
+const searchInput = document.querySelector(".search-box input");
+
+searchInput.addEventListener("input", (e) => {
+  const value = e.target.value.toLowerCase();
+
+  const filtered = games
+    .map(game => ({
+      ...game,
+      matchIndex: game.name.toLowerCase().indexOf(value)
+    }))
+    .filter(game => game.matchIndex !== -1)
+    .sort((a, b) => a.matchIndex - b.matchIndex);
+
+  renderGames(filtered);
+});
+
+// 📦 SAYFA AÇILINCA TÜM OYUNLAR
+renderGames(games);
+
+// ❌ MODAL KAPAMA
+document.getElementById("modalClose").addEventListener("click", () => { 
+  modal.style.display = "none"; 
+});
+
+modal.addEventListener("click", (e) => { 
+  if(e.target===modal) modal.style.display="none"; 
+});
+
+// 🌙 TEMA
+const themeBtn = document.getElementById("themeToggle");
+
+themeBtn.addEventListener("click", () => {
+  document.body.classList.toggle("light");
+
+  if(document.body.classList.contains("light")){
+    themeBtn.innerText = "☀️ Tema";
+  } else {
+    themeBtn.innerText = "🌙 Tema";
+  }
+});
+</script>
+
+</body>
+</html>
